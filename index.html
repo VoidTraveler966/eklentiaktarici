@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MC Eklenti Aktarıcı</title>
+<meta name="description" content=".mcaddon ve .mcpack dosyalarını tek dokunuşla Minecraft Bedrock'a aktaran Android uygulaması.">
+<link rel="canonical" href="https://voidtraveler966.github.io/eklentiaktarici/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, kid-and-teacher readable, practical
+   IDEA: a Minecraft inventory screen — chunky slots, grass/dirt bands
+   PICTURE: phone handing a glowing .mcaddon block into a grass block
+   COLOUR and TYPE: grass green, dirt brown, sky blue accent; Pixelify Sans titles + Nunito body
+   LAYOUT: sky hero with download → dirt-band steps → stone download panel → FAQ → footer */
+:root{color-scheme:light dark;
+--sky:light-dark(#8fd0ff,#0f1b33);--sky2:light-dark(#d9f0ff,#1a2b4d);
+--grass:#5b9a2f;--grass2:#7cc043;--dirt:#7a5232;--dirt2:#5c3c22;
+--stone:light-dark(#e7e9ec,#22262c);--card:light-dark(#ffffff,#2c3138);
+--ink:light-dark(#1d2317,#eef2e9);--soft:light-dark(#4b5544,#b9c2b1);
+--line:light-dark(#c9cfc3,#3d444c);--gold:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stone);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--sky)}
+nav .logo{font-family:"Pixelify Sans";font-size:21px;font-weight:700;text-decoration:none;margin-inline-end:auto;display:flex;gap:10px;align-items:center}
+nav .links{display:flex;gap:18px}
+nav a{text-decoration:none;font-weight:700}
+nav a:hover{text-decoration:underline}
+.hero{background:linear-gradient(var(--sky),var(--sky2));padding-bottom:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(36px,5.4vw,58px)}
+.lead{font-size:18.5px;color:var(--soft);max-width:34em;margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 24px;font:700 18px "Pixelify Sans",sans-serif;text-decoration:none;color:#fff;background:var(--grass);border:0;cursor:pointer;
+box-shadow:inset -4px -4px 0 #3f7020,inset 4px 4px 0 var(--grass2),0 5px 0 #2c4f16}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(3px);box-shadow:inset -4px -4px 0 #3f7020,inset 4px 4px 0 var(--grass2),0 2px 0 #2c4f16}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.alt{background:#6d7680;box-shadow:inset -4px -4px 0 #4c535a,inset 4px 4px 0 #8d969f,0 5px 0 #33383d}
+.meta{font-size:14px;color:var(--soft);margin-top:14px}
+.fig{position:relative;aspect-ratio:1.15}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ground{height:34px;background:repeating-linear-gradient(90deg,var(--grass) 0 24px,var(--grass2) 24px 32px);border-bottom:14px solid var(--dirt)}
+.steps{background:var(--dirt);color:#f6ecdf;background-image:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.08) 46px 48px)}
+.steps h2,.sec h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:10px}
+.steps p.sub{color:#e0cdb6;max-width:40em;margin:0 0 30px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.slot{background:var(--dirt2);padding:22px;box-shadow:inset 4px 4px 0 rgba(0,0,0,.25),inset -4px -4px 0 rgba(255,255,255,.08)}
+.slot .n{display:inline-grid;place-items:center;width:44px;height:44px;background:var(--gold);color:#3b2a00;font:700 22px "Pixelify Sans";margin-bottom:12px}
+.slot h3{font-size:22px;margin-bottom:6px;color:#fff}
+.slot p{margin:0;color:#e9dccb}
+.sec h2{color:var(--ink)}
+.dl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.panel{background:var(--card);border:3px solid var(--line);padding:clamp(18px,3vw,30px)}
+.ver{font:700 clamp(34px,5vw,48px) "Pixelify Sans";color:var(--grass)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 20px;color:var(--soft);font-size:15px}
+.facts b{color:var(--ink);white-space:nowrap}
+.notes{white-space:pre-wrap;font-size:15px;color:var(--soft);border-top:2px dashed var(--line);margin-top:20px;padding-top:14px;max-height:220px;overflow:auto}
+.rel{list-style:none;margin:0;padding:0}
+.rel li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.rel li:last-child{border:0}
+.rel .t{font-weight:800}.rel .d{color:var(--soft);font-size:14px;white-space:nowrap}
+.rel a.s{font-weight:800;color:var(--grass);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.rel a.s:hover{text-decoration:underline}
+.warn{background:light-dark(#fff6d6,#3a3218);border-left:6px solid var(--gold);padding:14px 18px;margin-top:22px;font-size:15px}
+ol.inst{padding-inline-start:1.3em;margin:8px 0 0}ol.inst li{margin:6px 0}
+details{background:var(--card);border:3px solid var(--line);margin-top:12px}
+summary{cursor:pointer;padding:16px 20px;font-weight:800;min-height:44px;list-style-position:inside}
+details p{margin:0;padding:0 20px 18px;color:var(--soft)}
+footer{background:#2b2f34;color:#cdd3da;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.skel{height:16px;background:var(--line);margin:8px 0;opacity:.6}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.float{animation:bob 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+@media(max-width:860px){.hgrid,.dl{grid-template-columns:minmax(0,1fr)}.sgrid{grid-template-columns:minmax(0,1fr)}.fig{max-width:520px;width:100%;margin:0 auto}}
+@media(max-width:600px){nav .links{width:100%;display:flex;gap:18px}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="3" fill="#7cc043"/><rect y="2" width="8" height="1" fill="#5b9a2f"/><rect y="3" width="8" height="5" fill="#7a5232"/><rect x="2" y="5" width="1" height="1" fill="#5c3c22"/><rect x="5" y="4" width="1" height="1" fill="#5c3c22"/></svg>MC Eklenti Aktarıcı</a>
+  <span class="links"><a href="#nasil">Nasıl çalışır</a><a href="#indir">İndir</a><a href="#sss">SSS</a></span>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap hgrid">
+    <div style="padding-bottom:clamp(28px,5vw,64px)">
+      <h1>Eklentileri Minecraft'a tek dokunuşla aktar</h1>
+      <p class="lead">.mcaddon ya da .mcpack dosyanı seç, gerisini uygulama halletsin. Telefonda ve tablette Minecraft Bedrock için; bilgisayara gerek yok.</p>
+      <a class="btn" id="heroBtn" href="#indir"><svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true"><path fill="#fff" d="M4 0h2v5h2L5 8 2 5h2zM0 9h10v1H0z"/></svg>APK'yı indir</a>
+      <div class="meta" id="heroMeta">Android 7.0 ve üstü · Ücretsiz</div>
+    </div>
+    <div class="fig" aria-label="Telefondan çıkan eklenti bloğunun Minecraft çim bloğuna aktarılışı">
+      <svg viewBox="0 0 460 400" role="img">
+        <defs>
+          <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a3a"/><stop offset="1" stop-color="#121821"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffd23f" stop-opacity=".75"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="300" cy="388" rx="140" ry="12" fill="#000" opacity=".15"/>
+        <!-- grass block (isometric) -->
+        <g transform="translate(300 300)">
+          <path d="M0-70 80-30 0 10-80-30z" fill="#7cc043"/>
+          <path d="M-80-30 0 10v80l-80-40z" fill="#7a5232"/>
+          <path d="M80-30 0 10v80l80-40z" fill="#5c3c22"/>
+          <path d="M-80-30 0 10v14l-80-40z" fill="#5b9a2f"/>
+          <path d="M80-30 0 10v14l80-40z" fill="#4a8226"/>
+          <path d="M-56 10l14 7v10l-14-7zM-30 40l12 6v10l-12-6zM30 24l14-7v10l-14 7zM52 40l12-6v10l-12 6z" fill="#000" opacity=".18"/>
+          <path d="M0-70 80-30" stroke="#a6e06c" stroke-width="3"/>
+        </g>
+        <!-- arc of particles -->
+        <g fill="#ffd23f">
+          <rect x="190" y="150" width="8" height="8" opacity=".5"/><rect x="214" y="132" width="10" height="10" opacity=".7"/>
+          <rect x="244" y="128" width="8" height="8" opacity=".6"/><rect x="268" y="146" width="10" height="10" opacity=".8"/>
+          <rect x="286" y="176" width="8" height="8" opacity=".6"/>
+        </g>
+        <!-- floating addon block -->
+        <g class="float">
+          <circle cx="300" cy="200" r="56" fill="url(#glow)"/>
+          <g transform="translate(300 206)">
+            <path d="M0-34 30-19 0-4-30-19z" fill="#c78bff"/>
+            <path d="M-30-19 0-4v34l-30-15z" fill="#8f4fd6"/>
+            <path d="M30-19 0-4v34l30-15z" fill="#6c35ad"/>
+            <path d="M-6-22h12v6H-6z" fill="#fff" opacity=".85"/>
+          </g>
+        </g>
+        <!-- phone -->
+        <g transform="rotate(-10 120 220)">
+          <rect x="44" y="70" width="156" height="300" rx="22" fill="#30363d"/>
+          <rect x="48" y="74" width="148" height="292" rx="19" fill="#4a525b"/>
+          <rect x="56" y="92" width="132" height="256" rx="8" fill="url(#scr)"/>
+          <rect x="102" y="80" width="40" height="6" rx="3" fill="#30363d"/>
+          <rect x="66" y="106" width="70" height="9" fill="#7cc043"/>
+          <rect x="66" y="122" width="108" height="5" fill="#5f6b7a"/><rect x="66" y="132" width="88" height="5" fill="#5f6b7a"/>
+          <g transform="translate(66 152)">
+            <rect width="112" height="40" fill="#263243" stroke="#3d4c60" stroke-width="2"/>
+            <rect x="8" y="8" width="24" height="24" fill="#8f4fd6"/><rect x="12" y="12" width="16" height="6" fill="#c78bff"/>
+            <rect x="40" y="12" width="60" height="6" fill="#dce3ea"/><rect x="40" y="24" width="40" height="5" fill="#8794a3"/>
+          </g>
+          <g transform="translate(66 200)">
+            <rect width="112" height="40" fill="#263243" stroke="#3d4c60" stroke-width="2"/>
+            <rect x="8" y="8" width="24" height="24" fill="#d68a2f"/><rect x="12" y="12" width="16" height="6" fill="#f2bb6b"/>
+            <rect x="40" y="12" width="52" height="6" fill="#dce3ea"/><rect x="40" y="24" width="34" height="5" fill="#8794a3"/>
+          </g>
+          <rect x="66" y="300" width="112" height="32" fill="#5b9a2f"/><rect x="66" y="328" width="112" height="4" fill="#3f7020"/>
+          <rect x="94" y="312" width="56" height="8" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+<div class="ground" aria-hidden="true"></div>
+
+<section class="band steps" id="nasil">
+  <div class="wrap">
+    <h2>Üç adımda hazır</h2>
+    <p class="sub">Dosya yöneticisinde kaybolmaya, klasör aramaya gerek yok. Uygulama dosyayı doğrudan Minecraft'a teslim eder.</p>
+    <div class="sgrid">
+      <div class="slot"><div class="n">1</div><h3>Eklentiyi indir</h3><p>Sevdiğin eklentinin .mcaddon veya .mcpack dosyasını telefonuna ya da tabletine indir.</p></div>
+      <div class="slot"><div class="n">2</div><h3>Dosyayı seç</h3><p>MC Eklenti Aktarıcı'yı aç, ekrandaki talimatları izle ve "Dosya seç" ile indirdiğin dosyayı göster.</p></div>
+      <div class="slot"><div class="n">3</div><h3>Minecraft açılır</h3><p>Minecraft içe aktarmayı başlatır. "Başarıyla içe aktarıldı" yazısını görünce eklentiyi dünyanda etkinleştir.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="indir">
+  <div class="wrap">
+    <h2>İndir</h2>
+    <p style="color:var(--soft);margin:0">Tüm sürümler GitHub Releases'tan gelir. En yenisi otomatik olarak burada görünür.</p>
+    <div class="dl">
+      <div class="panel" id="latest">
+        <div class="px" style="font-size:15px;color:var(--soft)">En son sürüm</div>
+        <div class="ver" id="lv">Yükleniyor…</div>
+        <div class="facts" id="lf"><div class="skel" style="width:70%"></div></div>
+        <a class="btn" id="lbtn" href="#">APK'yı indir</a>
+        <a class="btn alt" id="rbtn" href="#" style="margin-inline-start:8px">Tüm sürümler</a>
+        <div class="notes" id="ln" hidden></div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:22px;margin-bottom:6px">Önceki sürümler</h3>
+        <ul class="rel" id="older"><li><span class="d">Liste yükleniyor…</span></li></ul>
+      </div>
+    </div>
+    <div class="warn">
+      <b>İlk kurulumda:</b> APK, Play Store dışından geldiği için Android bir uyarı gösterebilir.
+      <ol class="inst">
+        <li>İndirilen dosyaya dokun.</li>
+        <li>"Bilinmeyen uygulamaları yükle" izni istenirse tarayıcına (Chrome vb.) izin ver.</li>
+        <li>"Yükle"ye dokun, ardından uygulamayı aç.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="sss" style="padding-top:0">
+  <div class="wrap">
+    <h2>Sık sorulan sorular</h2>
+    <details><summary>Hangi Minecraft sürümüyle çalışır?</summary><p>Android'deki Minecraft Bedrock Edition (Pocket Edition) ile. Java sürümünün modları (.jar) için değildir.</p></details>
+    <details><summary>Hangi dosyaları aktarabilirim?</summary><p>.mcaddon, .mcpack, .mcworld ve .mctemplate dosyaları. Dosyanın uzantısı .zip olarak değiştiyse adını yeniden .mcaddon yapman yeterli olabilir.</p></details>
+    <details><summary>"İçe aktarma başarısız" diyor, ne yapmalıyım?</summary><p>Dosyanın tam inip inmediğine bak, Minecraft'ı güncelle ve dosyayı yeniden indirip tekrar dene. Eklentinin senin Minecraft sürümünü desteklediğinden emin ol.</p></details>
+    <details><summary>Uygulama internet veya kişisel veri kullanıyor mu?</summary><p>Hayır. Uygulama yalnızca seçtiğin dosyayı Minecraft'a iletir; hiçbir veri toplamaz, hiçbir yere göndermez.</p></details>
+    <details><summary>Güncellemeleri nasıl alırım?</summary><p>Bu sayfaya tekrar gel; en yeni sürüm her zaman "İndir" bölümünde en üstte görünür. Yeni APK kurulmazsa önce eski uygulamayı kaldır, sonra yenisini yükle; uygulama veri saklamadığı için bir şey kaybetmezsin.</p></details>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span>MC Eklenti Aktarıcı</span>
+    <span>Minecraft, Mojang Studios'un ticari markasıdır. Bu uygulama resmi değildir.</span>
+  </div>
+</footer>
+
+<script>
+{
+  // >>> AYAR: GitHub deposunun adı (kullanıcı/depo)
+  const REPO = "VoidTraveler966/eklentiaktarici";
+  const page = "https://github.com/" + REPO + "/releases";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const mb = b => (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+  const day = d => new Date(d).toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"});
+  const apkOf = r => (r.assets || []).find(a => /\.apk$/i.test(a.name));
+
+  $("rbtn").href = page;
+  $("lbtn").href = page + "/latest";
+  $("heroBtn").href = "#indir";
+
+  function fallback() {
+    $("lv").textContent = "GitHub Releases";
+    $("lf").innerHTML = "<span>Sürüm bilgisi şu an alınamadı. Aşağıdaki buton seni en son sürümün sayfasına götürür; oradan <b>.apk</b> dosyasına dokun.</span>";
+    $("older").innerHTML = '<li><a class="s" href="' + esc(page) + '">Tüm sürümleri GitHub\'da gör →</a></li>';
+  }
+
+  fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=10")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(list => {
+      const rels = list.filter(r => !r.draft);
+      if (!rels.length) return fallback();
+      const L = rels.find(r => !r.prerelease) || rels[0];
+      const a = apkOf(L);
+      $("lv").textContent = L.tag_name || L.name;
+      const f = [["Tarih", day(L.published_at)]];
+      if (a) { f.push(["Boyut", mb(a.size)], ["İndirme", a.download_count.toLocaleString("tr-TR")]); }
+      $("lf").innerHTML = f.map(([k, v]) => "<span>" + k + ": <b>" + esc(v) + "</b></span>").join("");
+      if (a) {
+        $("lbtn").href = a.browser_download_url;
+        $("lbtn").lastChild.textContent = "APK'yı indir (" + mb(a.size) + ")";
+        $("heroBtn").href = a.browser_download_url;
+        $("heroMeta").textContent = "Sürüm " + (L.tag_name || "") + " · " + mb(a.size) + " · Android 7.0 ve üstü · Ücretsiz";
+      } else { $("lbtn").href = L.html_url; }
+      if (L.body) { $("ln").hidden = false; $("ln").textContent = L.body; }
+      const rest = rels.filter(r => r !== L);
+      $("older").innerHTML = rest.length ? rest.map(r => {
+        const x = apkOf(r);
+        return "<li><span><span class='t'>" + esc(r.tag_name || r.name) + (r.prerelease ? " (deneme)" : "") +
+          "</span><br><span class='d'>" + esc(day(r.published_at)) + (x ? " · " + esc(mb(x.size)) : "") + "</span></span>" +
+          "<a class='s' href='" + esc(x ? x.browser_download_url : r.html_url) + "'>İndir</a></li>";
+      }).join("") : "<li><span class='d'>Henüz önceki sürüm yok.</span></li>";
+    })
+    .catch(fallback);
+}
+</script>
+</body>

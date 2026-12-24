@@ -4,6 +4,8 @@ Bedrock eklentilerini (.mcaddon, .mcpack, .mcworld, .mctemplate) Minecraft'a akt
 Bazı dosya yöneticileri ve tarayıcılar dosyayı Minecraft'ın kabul etmediği biçimde gönderdiği için
 "Birlikte aç → Minecraft" çalışmaz; bu uygulama dosyayı doğru biçimde gönderir. Ek izin istemez.
 
-APK, GitHub Actions ile otomatik derlenir: Actions sekmesi → son çalışma → Artifacts → MC-Eklenti-Aktarici-apk.
+İndirme sayfası: https://voidtraveler966.github.io/eklentiaktarici/
+
+Uygulama kodu `main` dalında değişince GitHub Actions APK'yı derler ve Releases bölümüne yeni sürüm olarak ekler; site en yeni sürümü oradan gösterir.
 
 By McModder

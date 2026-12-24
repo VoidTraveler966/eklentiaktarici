@@ -2,7 +2,16 @@ name: APK derle
 
 on:
   push:
+    # Yalnızca uygulama değişince derle; site (index.html) değişikliği yeni sürüm çıkarmaz
+    paths:
+      - 'app/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/main.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,8 +31,22 @@ jobs:
       - name: APK derle
         run: gradle :app:assembleDebug --no-daemon
 
+      - name: APK adını düzelt
+        run: cp app/build/outputs/apk/debug/*.apk MC-Eklenti-Aktarici.apk
+
       - name: APK'yi yukle
         uses: actions/upload-artifact@v4
         with:
           name: MC-Eklenti-Aktarici-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: MC-Eklenti-Aktarici.apk
+
+      # Site en yeni APK'yı Releases'tan okur
+      - name: Release oluştur
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" MC-Eklenti-Aktarici.apk \
+            --target "${{ github.sha }}" \
+            --title "MC Eklenti Aktarıcı v1.0.${{ github.run_number }}" \
+            --generate-notes
